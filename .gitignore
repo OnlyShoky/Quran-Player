@@ -1,0 +1,33 @@
+# Virtual environments & Python cache
+.venv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Generated videos, thumbnails, temp files & downloaded reciter audio
+outputs/*
+!outputs/.gitkeep
+temp/*
+!temp/.gitkeep
+inputs/ar.*/
+*.mp4
+!inputs/backgrounds/**/*.mp4
+!inputs/resources/**/*.mp4
+*.mp3
+*.wav
+
+# Logs & runtime state
+logs/
+*.log
+quran_scheduler/scheduler_state.json
+quran_scheduler/*.tmp
+
+# Secrets, credentials & sessions
+.env
+credentials/
+*.pickle
+client_secrets.json
+data/

@@ -1,0 +1,6 @@
+"""Configuration management for Quran Video Generator."""
+
+from .settings import Settings, get_settings
+from .constants import *
+
+__all__ = ["Settings", "get_settings"]

@@ -1,0 +1,1504 @@
+{
+  "name": "Quran-Uploader",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.alquran.cloud/v1/edition/format/audio",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2208,
+        464
+      ],
+      "id": "f628c061-fd11-4680-b6c0-b30db4957f07",
+      "name": "Fetch Reciters JSON"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "15e2e393-9b7f-4752-a953-910a73582ac9",
+              "name": "surahNumber",
+              "value": "=6",
+              "type": "number"
+            },
+            {
+              "id": "9d6d187d-d44f-43b8-8fad-f0e30bbd75f6",
+              "name": "identifier",
+              "value": "ar.husary",
+              "type": "string"
+            },
+            {
+              "id": "ab5bd220-5a91-4328-8cf4-e1c81fb3501e",
+              "name": "reciterFullName",
+              "value": "Mahmoud Khalil Al Hussary",
+              "type": "string"
+            },
+            {
+              "id": "572a206e-e23e-40bd-96d0-e6f91b4b56f9",
+              "name": "includeBasmalah",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "99de9e84-3a9e-4e1d-adf2-06e07ca8db9d",
+              "name": "durationNoBasmalah",
+              "value": "2.00",
+              "type": "string"
+            },
+            {
+              "id": "7ee28a5e-913f-402b-b419-90d71871f6d7",
+              "name": "bitrate",
+              "value": "128",
+              "type": "string"
+            },
+            {
+              "id": "92dc4fa5-a5ec-4cf0-b02e-029ac3aa57fe",
+              "name": "playlistID",
+              "value": "PLR1ei1r7x7pHCYo6adcYAxcLvopLKEqhm",
+              "type": "string"
+            },
+            {
+              "id": "052e271f-fc93-4b9e-a6d0-8b6da552c4b8",
+              "name": "surahMin",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2432,
+        464
+      ],
+      "id": "d5503570-bf5c-4fde-a7a0-6c56b5418bf3",
+      "name": "Global params"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "name,type,bitrate",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1760,
+        464
+      ],
+      "id": "8a8c2349-4b14-4392-a0dd-5ef1ea732f5b",
+      "name": "Fetch Reciters"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.first().json\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1984,
+        464
+      ],
+      "id": "95cf7fe1-e4a8-4d84-8bcf-7901f4a5d88d",
+      "name": "Parsing Reciters"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1c69db2e-b6b2-4070-9c2d-21f4206df8db",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1312,
+        448
+      ],
+      "id": "af922ebf-1446-4ca9-a140-9f2da1ac4c94",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Leer parámetros globales\nconst params = $node[\"Global params\"].json;\nconst reciterId = params.identifier;\nconst surahNumber = params.surahNumber;\n\n// 2. Obtener todos los reciters del nodo Fetch Reciters JSON\nconst recitersNode = $('Parsing Reciters').first().json;\n\nconsole.log(recitersNode);\n\n// 3. Parsear la data porque viene como string\nconst allReciters = recitersNode.data;\n\n// 4. Buscar si el reciter existe\nconst selectedReciter = allReciters.find(r => r.identifier === reciterId);\n\n// 5. Verificar condición\nconst isValid = selectedReciter && surahNumber > 0 && surahNumber < 115;\n\n// 6. Log para comprobar\nconsole.log(\"Selected reciter:\", selectedReciter);\nconsole.log(\"Surah number:\", surahNumber);\nconsole.log(\"Is valid:\", isValid);\n\n// 7. Construir objeto de retorno\nconst output = {\n    isValid,\n    reciter: selectedReciter\n        ? {\n            identifier: selectedReciter.identifier,\n            language: selectedReciter.language,\n            name: selectedReciter.name,\n            englishName: selectedReciter.englishName,\n            format: selectedReciter.format,\n            type: selectedReciter.type,\n            bitrate: params.bitrate\n        }\n        : null\n};\n\n// 8. Devolver el objeto completo\nreturn [{ json: output }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1536,
+        464
+      ],
+      "id": "46bece80-bcf8-4db2-a033-644adbc19434",
+      "name": "Validation of params"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.alquran.cloud/v1/surah/{{ $('Global params').first().json.surahNumber }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1088,
+        464
+      ],
+      "id": "ce932713-9881-44d7-914a-5d66c14fc532",
+      "name": "Fetch Arabic Surah"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.alquran.cloud/v1/surah/{{ $('Global params').first().json.surahNumber }}/es.garcia",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -864,
+        464
+      ],
+      "id": "83e4c5f3-d23c-43ec-9bd7-7b1eab548da4",
+      "name": "Fetch Spanish Surah"
+    },
+    {
+      "parameters": {
+        "jsCode": "const traduccionName = {\n  1:  \"La Apertura\",\n  2:  \"La Vaca\",\n  3:  \"Familia Imrán\",\n  4:  \"Las Mujeres\",\n  5:  \"La Mesa\",\n  6:  \"El Ganado\",\n  7:  \"Las Alturas\",\n  8:  \"Los Botines\",\n  9:  \"El Arrepentimiento\",\n  10: \"Jonás\",\n  11: \"Hud\",\n  12: \"José\",\n  13: \"El Trueno\",\n  14: \"Abraham\",\n  15: \"La Roca\",\n  16: \"La Abeja\",\n  17: \"El Viaje Nocturno\",\n  18: \"La Cueva\",\n  19: \"María\",\n  20: \"Tā-Hā\",\n  21: \"Los Profetas\",\n  22: \"La Peregrinación\",\n  23: \"Los Creyentes\",\n  24: \"La Luz\",\n  25: \"El Criterio\",\n  26: \"Los Poetas\",\n  27: \"La Hormiga\",\n  28: \"Los Relatos\",\n  29: \"La Araña\",\n  30: \"Los Romanos\",\n  31: \"Luqmán\",\n  32: \"La Postración\",\n  33: \"Los Confederados\",\n  34: \"Saba\",\n  35: \"El Creador\",\n  36: \"Yā-Sīn\",\n  37: \"Los Alineados\",\n  38: \"Ṣād\",\n  39: \"Los Grupos\",\n  40: \"El Perdonador\",\n  41: \"Detalladas\",\n  42: \"La Consulta\",\n  43: \"Los Adornos\",\n  44: \"El Humo\",\n  45: \"Los Arrodillados\",\n  46: \"Las Dunas\",\n  47: \"Muhammad\",\n  48: \"La Conquista\",\n  49: \"Las Habitaciones\",\n  50: \"Qāf\",\n  51: \"Los Vientos\",\n  52: \"El Monte\",\n  53: \"La Estrella\",\n  54: \"La Luna\",\n  55: \"El Misericordioso\",\n  56: \"El Suceso\",\n  57: \"El Hierro\",\n  58: \"La Disputante\",\n  59: \"El Exilio\",\n  60: \"La Examinada\",\n  61: \"Las Filas\",\n  62: \"El Viernes\",\n  63: \"Los Hipócritas\",\n  64: \"La Perdición Mutua\",\n  65: \"El Divorcio\",\n  66: \"La Prohibición\",\n  67: \"La Soberanía\",\n  68: \"La Pluma\",\n  69: \"La Realidad\",\n  70: \"Los Escalones\",\n  71: \"Noé\",\n  72: \"Los Genios\",\n  73: \"El Envuelto\",\n  74: \"El Cubierto\",\n  75: \"La Resurrección\",\n  76: \"El Hombre\",\n  77: \"Los Enviados\",\n  78: \"La Noticia\",\n  79: \"Arrancan\",\n  80: \"Frunció\",\n  81: \"El Envolvimiento\",\n  82: \"La Ruptura\",\n  83: \"Los Defraudadores\",\n  84: \"La Hendidura\",\n  85: \"Las Constelaciones\",\n  86: \"La Estrella Nocturna\",\n  87: \"El Altísimo\",\n  88: \"La Abrumadora\",\n  89: \"El Alba\",\n  90: \"La Ciudad\",\n  91: \"El Sol\",\n  92: \"La Noche\",\n  93: \"La Mañana\",\n  94: \"El Alivio\",\n  95: \"El Higo\",\n  96: \"El Coágulo\",\n  97: \"El Decreto\",\n  98: \"La Prueba\",\n  99: \"El Terremoto\",\n  100:\"Los Corceles\",\n  101:\"La Calamidad\",\n  102:\"La Competencia\",\n  103:\"El Tiempo\",\n  104:\"El Difamador\",\n  105:\"El Elefante\",\n  106:\"Quraysh\",\n  107:\"La Caridad\",\n  108:\"La Abundancia\",\n  109:\"Los Incrédulos\",\n  110:\"El Auxilio\",\n  111:\"Fibra de palma\",\n  112:\"La Sinceridad\",\n  113:\"El Alba\",\n  114:\"La Humanidad\"\n};\n\n\n\n\n// Get the Arabic edition\nconst arabicSurah = $node[\"Fetch Arabic Surah\"].json.data;\nconst transliterationSurah = $node[\"Fetch transliteration\"].json.data;\nconst spanishSurah = $node[\"Fetch Spanish Surah\"].json.data;\n\nconst reciter = $node[\"Validation of params\"].json.reciter;\n\n// Get the Spanish edition\n\n// Build the structured JSON\nconst structuredSurah = {\n  number: arabicSurah.number,\n  nameArabic: arabicSurah.name,\n  nameEnglish: arabicSurah.englishName,\n  nameSpanish: traduccionName[Number(arabicSurah.number)],\n  englishNameTranslation: arabicSurah.englishNameTranslation,\n  revelationType: arabicSurah.revelationType,\n  numberOfAyahs : arabicSurah.numberOfAyahs,\n  juz: arabicSurah.ayahs[0]?.juz || null, // Juz from the first ayah\n  reciterName : reciter.englishName,\n  reciterID : reciter.identifier,\n  bitrate : reciter.bitrate,\n  ayahs: arabicSurah.ayahs.map((ayah, index) => ({\n    absoluteNumber: ayah.number,\n    number : ayah.numberInSurah,\n    arabicText: ayah.text,\n    spanishText: spanishSurah.ayahs[index]?.text || \"\",\n    transliterationText: transliterationSurah.ayahs[index]?.text || \"\",\n    juz : ayah.juz,\n    sajda : ayah.sajda,\n  }))\n};\n\n// Optional: log to check\nconsole.log(\"Structured Surah:\", structuredSurah);\n\n// Return it as output\nreturn [{ json: structuredSurah }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        464
+      ],
+      "id": "ae5bdca8-89bf-4074-b6a2-873514cf2103",
+      "name": "Sura data"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "ayahs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        480,
+        464
+      ],
+      "id": "4152caac-e0bb-42a1-87cb-c255ffd34d7c",
+      "name": "Ayahs Split Out"
+    },
+    {
+      "parameters": {
+        "url": "=https://cdn.islamic.network/quran/audio/{{$('Prepare Surah Metadata').item.json.bitrate}}/{{$('Prepare Surah Metadata').item.json.reciterID}}/{{$json.absoluteNumber}}.mp3",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0\",\n  \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8\",\n  \"Accept-Language\": \"en-US,en;q=0.5\",\n  \"Connection\": \"keep-alive\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        496
+      ],
+      "id": "98f78585-7668-4f88-bb82-43e28c11e4a1",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 0,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "command": "=mkdir -p /home/node/output/{{ $json.reciterID }} && mkdir -p /home/node/input/{{ $json.reciterID }} && echo \"Folder created or already exists\"\n\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        464
+      ],
+      "id": "4b85dbf3-0f02-488c-ae26-4b705b364a42",
+      "name": "Create Input & Output Folders",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        704,
+        480
+      ],
+      "id": "19decf69-69a8-4bad-a848-ee05510d47b1",
+      "name": "Batch Loop Over Ayahs",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/input/{{ $('Sura data').item.json.reciterID }}/{{$('Batch Loop Over Ayahs').item.json.absoluteNumber}}.mp3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        496
+      ],
+      "id": "9f236d9f-3760-40da-9cfa-17e7e8714b7c",
+      "name": "Save MP3 to Input"
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=ffmpeg -i /home/node/input/{{ $('Sura data').item.json.reciterID }}/{{$('Batch Loop Over Ayahs').item.json.absoluteNumber}}.mp3 2>&1 | grep \"Duration\"\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1376,
+        496
+      ],
+      "id": "fd2e9cbf-07d0-4a66-b335-9e8deeee6e49",
+      "name": "Get MP3 Duration"
+    },
+    {
+      "parameters": {
+        "jsCode": "// get the full lists from the other nodes (not only first)\nconst ffmpegList = $('Get MP3 Duration').all();   // array of items\nconst fileInfoList = $('Save MP3 to Input').all();             // array of items\n\nconst results = [];\n\n// Access the global static data (persists across executions)\nconst data = $getWorkflowStaticData('global');\n\n// If global list doesn't exist, initialize\nif (!data.results) {\n  data.results = [];\n}\n\n// iterate over incoming items (n8n gives you `items` array inside Code nodes)\nfor (let i = 0; i < items.length; i++) {\n  // pick the item at the same index, or fallback to the first element if absent\n  const ffmpegOutput = (ffmpegList[i] && ffmpegList[i].json) ? ffmpegList[i].json : (ffmpegList[0] ? ffmpegList[0].json : {});\n  const fileInfo = (fileInfoList[i] && fileInfoList[i].json) ? fileInfoList[i].json : (fileInfoList[0] ? fileInfoList[0].json : {});\n\n  // Extract the stdout string\n  const stdout = ffmpegOutput.stdout || '';\n\n  // Regex to capture hours, minutes, seconds\n  const match = stdout.match(/Duration: (\\d+):(\\d+):([\\d.]+)/);\n\n  let durationSeconds = null;\n\n  if (match) {\n    const hours = parseInt(match[1], 10);\n    const minutes = parseInt(match[2], 10);\n    const seconds = parseFloat(match[3]);\n\n    durationSeconds = hours * 3600 + minutes * 60 + seconds;\n    durationSeconds = parseFloat(durationSeconds.toFixed(2));\n  }\n\n    const entry = {\n    fileName: fileInfo.fileName || \"unknown.mp3\",\n    fileSize: fileInfo.fileSize || null,\n    mimeType: fileInfo.mimeType || \"audio/mpeg\",\n    durationSeconds\n  };\n\n    // Push into both the local and the global results\n  results.push({ json: entry });\n  data.results.push(entry);\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        496
+      ],
+      "id": "caed5c39-ed30-486f-805c-77e4d7b1d57f",
+      "name": "Compute File Metadata"
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=if [ ! -f /home/node/input/{{ $('Sura data').item.json.reciterID }}/{{ $('Batch Loop Over Ayahs').item.json.absoluteNumber }}.mp4 ]; then\n  ffmpeg -loglevel error -hide_banner -loop 1 -t {{ $('Compute File Metadata').item.json.durationSeconds }} \\\n  -s 1920x1080 -i /home/node/input/background.png \\\n  -i /home/node/input/{{ $('Sura data').item.json.reciterID }}/{{ $('Batch Loop Over Ayahs').item.json.absoluteNumber }}.mp3 \\\n  -vf \"\n  ass=/home/node/input/{{ $('Sura data').item.json.reciterID }}/{{ $('Batch Loop Over Ayahs').item.json.absoluteNumber }}.ass,\n  drawtext=text='Surah {{ $('Prepare Surah Metadata').item.json.number }}':\\\n  x=50:y=60:fontsize=48:fontcolor=white:font='Arial',\n  drawtext=text='Juz {{ $('Prepare Surah Metadata').item.json.juz }}':\\\n  x=w-tw-50:y=150:fontsize=30:fontcolor=lightgrey:font='Arial'\n  \" \\\n  -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest \\\n  /home/node/input/{{ $('Sura data').item.json.reciterID }}/{{ $('Batch Loop Over Ayahs').item.json.absoluteNumber }}.mp4\nelse\n  echo \"File exists, skipping\"\nfi\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        496
+      ],
+      "id": "86cf0365-8974-42b5-af83-8deaac5879e7",
+      "name": "Generate MP4 Clip"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/home/node/input/{{ $('Sura data').item.json.reciterID }}/{{ $('Batch Loop Over Ayahs').item.json.absoluteNumber }}.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2272,
+        496
+      ],
+      "id": "4b45003d-17ac-49c5-85da-d02a868163ae",
+      "name": "Load Generated MP4 Clips"
+    },
+    {
+      "parameters": {
+        "command": "=if [ ! -f /home/node/output/{{ $('Sura data').item.json.reciterID }}/{{ $('Sura data').item.json.number }}.mp4 ]; then\n  ffmpeg -f concat -safe 0 -i /home/node/input/{{ $('Sura data').item.json.reciterID }}/list.txt \\\n    -c:v libx264 -crf 23 -preset veryfast -c:a aac -b:a 192k \\\n    -nostats -loglevel error \\\n    /home/node/output/{{ $('Sura data').item.json.reciterID }}/{{ $('Sura data').item.json.number }}.mp4\nelse\n  echo \"File exists, skipping\"\nfi\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3440,
+        96
+      ],
+      "id": "1274820b-cdb2-42f1-82a7-d8dcf02d5624",
+      "name": "Concatenate MP4 Clips",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/input/{{ $('Sura data').item.json.reciterID }}/list.txt",
+        "dataPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        96
+      ],
+      "id": "a174a80a-e687-4d5c-ab31-6cc95d17b470",
+      "name": "Save Concatenation List"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.alquran.cloud/v1/surah/{{ $('Global params').first().json.surahNumber }}/en.transliteration",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -640,
+        464
+      ],
+      "id": "f4936485-f89f-4a98-90cd-0cd3eb15a6ae",
+      "name": "Fetch transliteration"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = [$('Sura data').first().json];\n\n// Remove \"سُورَةُ\" from nameArabic if present\ninput.forEach(surah => {\n  if (surah.nameArabic.includes(\"سُورَةُ\")) {\n    surah.nameArabic = surah.nameArabic.replace(\"سُورَةُ\", \"\").trim();\n  }\n\n  // Remove Bismillah from first ayah if present\n  if (surah.ayahs.length > 0) {\n    const firstAyah = surah.ayahs[0];\n    const bismillah = \"بِسۡمِ ٱللَّهِ ٱلرَّحۡمَـٰنِ ٱلرَّحِیمِ\";\n    if (firstAyah.arabicText.startsWith(bismillah)) {\n      firstAyah.arabicText = firstAyah.arabicText.replace(bismillah, \"\").trim();\n    }\n  }\n});\n\nconsole.log(input);\n\n// Configuración de pantalla y constantes\nconst SCREEN_WIDTH = 1920;\nconst SCREEN_HEIGHT = 1080;\nconst MAX_CHARACTERS = 1300;\nconst HEADER_HEIGHT = SCREEN_HEIGHT / 3;\nconst TEXT_AREA_HEIGHT = SCREEN_HEIGHT - HEADER_HEIGHT;\n\n// Factores de ajuste para espaciado y tamaño de fuente\nconst MIN_FONT_SIZE = 24;  // Aumentado de 20 a 24\nconst MAX_FONT_SIZE = 60;\nconst MIN_SPACING = 20;    // Espacio mínimo entre textos\nconst MAX_SPACING = 40;    // Espacio máximo entre textos\n\n// Factor de aumento para texto árabe\nconst ARABIC_FONT_BOOST = 2.25; // Reducido de 3 a 2.5\nconst TRANS_FONT_NERF = 0.8; // Reducido de 3 a 2.5\n\n\n// Reformat with counts, factors, fontSizes and positions\nconst structured = input.map(surah => ({\n  number: surah.number,\n  nameArabic: surah.nameArabic,\n  nameEnglish: surah.nameEnglish,\n  englishNameTranslation: surah.englishNameTranslation,\n  nameSpanish: surah.nameSpanish,\n  revelationType : surah.revelationType,\n  reciterName : surah.reciterName,\n  reciterID : surah.reciterID,\n  juz: surah.juz,\n  bitrate: surah.bitrate,\n  ayahs: surah.ayahs.slice(0, 5).map(ayah => {\n    // Limpiar y contar caracteres\n    const arabicText = ayah.arabicText.trim();\n    const spanishText = ayah.spanishText.trim();\n    const translitText = ayah.transliterationText.trim();\n    \n    const arabicLength = arabicText.length;\n    const spanishLength = spanishText.length;\n    const translitLength = translitText.length;\n    \n    // Calcular el factor de longitud (0-1) basado en el máximo de caracteres\n    const maxLength = Math.max(arabicLength, spanishLength, translitLength);\n    const lengthFactor = Math.min(maxLength / MAX_CHARACTERS, 1);\n    \n    // INVERTIR: Más espacio para textos cortos, menos para textos largos\n    const spacing = MAX_SPACING - (lengthFactor * (MAX_SPACING - MIN_SPACING));\n    \n    // Calcular tamaños de fuente base (proporcional entre MIN y MAX)\n    // Asegurar un tamaño mínimo mayor para textos largos\n    const baseArabicFontSize = Math.max(MIN_FONT_SIZE, \n        Math.round(MIN_FONT_SIZE + (1 - lengthFactor) * (MAX_FONT_SIZE - MIN_FONT_SIZE)));\n    const spanishFontSize = Math.max(MIN_FONT_SIZE, \n        Math.round(MIN_FONT_SIZE + (1 - lengthFactor) * (MAX_FONT_SIZE - 5 - MIN_FONT_SIZE)));\n    const translitFontSize = Math.max(MIN_FONT_SIZE, \n        Math.round(MIN_FONT_SIZE + (1 - lengthFactor) * (MAX_FONT_SIZE - 10 - MIN_FONT_SIZE)))*TRANS_FONT_NERF;\n    \n    // Aplicar aumento solo al texto árabe\n    const arabicFontSize = Math.round(baseArabicFontSize);\n    \n    // Calcular líneas - límite máximo de líneas para evitar posiciones extremas\n    const arabicCharsPerLine = Math.max(30, 60 * (1 - lengthFactor)); // Más caracteres por línea para textos largos\n    const spanishCharsPerLine = Math.max(40, 80 * (1 - lengthFactor));\n    const translitCharsPerLine = Math.max(50, 100 * (1 - lengthFactor));\n    \n    let arabicLines = Math.ceil(arabicLength / arabicCharsPerLine);\n    let spanishLines = Math.ceil(spanishLength / spanishCharsPerLine);\n    let translitLines = Math.ceil(translitLength / translitCharsPerLine);\n    \n    // Limitar el número máximo de líneas para evitar desbordamiento\n    const MAX_LINES = 15;\n    arabicLines = Math.min(arabicLines, MAX_LINES);\n    spanishLines = Math.min(spanishLines, MAX_LINES);\n    translitLines = Math.min(translitLines, MAX_LINES);\n    \n    // Usar el tamaño base para cálculos de altura\n    const arabicHeight = arabicLines * baseArabicFontSize * 1.3;\n    const spanishHeight = spanishLines * spanishFontSize * 1.3;\n    const translitHeight = translitLines * translitFontSize * 1.3;\n    \n    const totalHeight = arabicHeight + spanishHeight + translitHeight + (spacing * 2);\n    \n    // Ajustar posiciones verticales si el contenido excede el área disponible\n    let scaleFactor = 1;\n    if (totalHeight > TEXT_AREA_HEIGHT) {\n      scaleFactor = TEXT_AREA_HEIGHT / totalHeight;\n    }\n    \n    // Asegurar que los tamaños de fuente no sean menores que el mínimo después del escalado\n    const ensureMinFontSize = (size) => Math.max(Math.round(size), MIN_FONT_SIZE);\n    \n    // Posiciones verticales con espaciado adaptativo\n    let currentY = HEADER_HEIGHT;\n    \n    return {\n      absoluteNumber: ayah.absoluteNumber,\n      number: ayah.number,\n      arabicText: arabicText,\n      spanishText: spanishText,\n      transliterationText: translitText,\n      \n      fontSizes: {\n        arabic: ensureMinFontSize(arabicFontSize) *ARABIC_FONT_BOOST ,\n        spanish: ensureMinFontSize(spanishFontSize),\n        transliteration: ensureMinFontSize(translitFontSize)\n      },\n      positions: {\n        arabic: { x: SCREEN_WIDTH / 2, y: Math.round(currentY) },\n        spanish: { x: SCREEN_WIDTH / 2, y: Math.round(currentY + arabicHeight * scaleFactor *0.9 + spacing * scaleFactor) },\n        transliteration: { \n          x: SCREEN_WIDTH / 2, \n          y: Math.round(currentY + (arabicHeight + spanishHeight) * scaleFactor *0.8 + spacing * 2 * scaleFactor) \n        }\n      },\n    \n    };\n  })\n}));\n\n// Log to check\nconsole.log(\"Structured:\", JSON.stringify(structured, null, 2));\n\nreturn structured;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        464
+      ],
+      "id": "1302b5d9-36e9-480a-9c78-dc06f7e6c26d",
+      "name": "Prepare Surah Metadata",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=cat > /home/node/input/{{ $('Sura data').item.json.reciterID }}/{{ $('Batch Loop Over Ayahs').item.json.absoluteNumber }}.ass << 'EOF'\n[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: ArabicTitle,Noto Naskh Arabic,150,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,5,0,0,0,1\nStyle: EnglishTitle,Arial,60,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,2,0,5,0,0,50,1\nStyle: ArabicAyah,Noto Naskh Arabic,{{$('Batch Loop Over Ayahs').item.json.fontSizes.arabic}},&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,5,20,20,250,1\nStyle: SpanishAyah,Arial,{{$('Batch Loop Over Ayahs').item.json.fontSizes.spanish}},&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,5,60,60,550,1\nStyle: Transliteration,Arial,{{$('Batch Loop Over Ayahs').item.json.fontSizes.transliteration}},&H00BBBBBB,&H000000FF,&H00000000,&H00000000,0,1,0,0,100,100,0,0,1,1,0,5,60,60,800,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n\n; Top titles\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata').item.json.durationSeconds }},EnglishTitle,,0,0,0,,{\\an8}{{$('Prepare Surah Metadata').item.json.nameEnglish}} ({{$('Prepare Surah Metadata').item.json.nameSpanish}})\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata').item.json.durationSeconds }},ArabicTitle,,0,30,0,,{\\an9}{{$('Prepare Surah Metadata').item.json.nameArabic}}\n\n; Middle of the screen: Ayah content with spacing\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata').item.json.durationSeconds }},ArabicAyah,,0,0,0,,{\\pos(960,{{$('Batch Loop Over Ayahs').item.json.positions.arabic.y}})}{{$('Batch Loop Over Ayahs').item.json.arabicText}}\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata').item.json.durationSeconds }},SpanishAyah,,0,0,0,,{\\pos(960,{{$('Batch Loop Over Ayahs').item.json.positions.spanish.y}})}{{$('Batch Loop Over Ayahs').item.json.spanishText}}\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata').item.json.durationSeconds }},Transliteration,,0,0,0,,{\\pos(960,{{$('Batch Loop Over Ayahs').item.json.positions.transliteration.y}})}{{$('Batch Loop Over Ayahs').item.json.transliterationText}}\nEOF\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        496
+      ],
+      "id": "369f016c-3c96-4cb6-9b15-e418163a18db",
+      "name": "Generate ass file2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f635f577-978c-4d85-abb9-761335afd1e4",
+              "leftValue": "={{ $('Global params').first().json.includeBasmalah }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "5293d134-af48-40e4-9771-142529e84118",
+              "leftValue": "={{ $('Global params').first().json.surahNumber }}",
+              "rightValue": "={{ 1 }}",
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        96
+      ],
+      "id": "22eeabd4-3154-4ef0-9540-12a13a663b9f",
+      "name": "If1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2720,
+        464
+      ],
+      "id": "64b9c5ff-573a-417e-aff2-084334a8a9de",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -y -loop 1 -t {{ $('Compute File Metadata2').item.json.durationSeconds }} -s 1920x1080 \\\n-i /home/node/input/backgroundClean.png \\\n-i /home/node/input/{{ $('Sura data').item.json.reciterID }}/{{ $('Sura data').item.json.reciterID }}_rounded.png \\\n-i /home/node/input/{{ $('Sura data').item.json.reciterID }}/1.mp3 \\\n-filter_complex \"\n[0:v][1:v] overlay=x=50:y=H*2/4-h/2 [tmp];\n[tmp]ass=/home/node/input/{{ $('Sura data').item.json.reciterID }}/subtitles.ass [vout]\n\" \\\n-map \"[vout]\" -map 2:a -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest \\\n/home/node/input/{{ $('Sura data').item.json.reciterID }}/intro.mp4\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2720,
+        48
+      ],
+      "id": "01bf932c-81bd-40ad-8fc1-f5cb5e5f01ca",
+      "name": "Generate MP4 Clip3"
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=cat > /home/node/input/{{ $('Sura data').item.json.reciterID }}/subtitles.ass << 'EOF'\n[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: ArabicTitle,Noto Naskh Arabic,300,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,0,0,1\nStyle: Basmalah,Noto Naskh Arabic,250,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,0,0,1\nStyle: EnglishTitle,Arial,100,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,3,0,0,0,1\nStyle: Reciter,Arial,50,&H00CCCCCC,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,3,0,0,0,1\nStyle: MetaInfo,Arial,50,&H00CCCCCC,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,0,0,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n\n; === Placeholder para reciter image ===\n; Dialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata2').item.json.durationSeconds }},Reciter,,0,0,0,,{\\an8}  \\N\n\n; === Surah Intro Clip (alineación an8, sin pos) ===\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata2').item.json.durationSeconds }},Basmalah,,0,0,0,,{\\an8}بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata2').item.json.durationSeconds }},EnglishTitle,,0,0,0,,{\\an8}{{$('Prepare Surah Metadata').item.json.nameEnglish}}\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata2').item.json.durationSeconds }},EnglishTitle,,0,0,0,,{\\an8}({{$('Prepare Surah Metadata').item.json.nameSpanish}})\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata2').item.json.durationSeconds }},ArabicTitle,,0,0,0,,{\\an8}{{$('Prepare Surah Metadata').item.json.nameArabic}}\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata2').item.json.durationSeconds }},Reciter,,0,0,0,,{\\an8}Recitador: {{$('Prepare Surah Metadata').item.json.reciterName}}\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata2').item.json.durationSeconds }},Reciter,,0,0,0,,{\\an8}Traducción: Sheikh Isa García\n\n; === Meta info (Surah #, Juz, Type) ===\nDialogue: 0,0:00:00.00,0:00:{{ $('Compute File Metadata2').item.json.durationSeconds }},MetaInfo,,0,0,0,,{\\an8}Surah: {{$('Prepare Surah Metadata').item.json.number}} | Juz: {{$('Prepare Surah Metadata').item.json.juz}} | Type: {{$('Prepare Surah Metadata').item.json.revelationType}}\n\n\n\nEOF\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2496,
+        48
+      ],
+      "id": "ba021897-54f7-4a87-866b-75c93d8311a7",
+      "name": "Generate ass file3"
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=ffmpeg -i /home/node/input/{{ $('Sura data').item.json.reciterID }}/1.mp3 2>&1 | grep \"Duration\"\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        48
+      ],
+      "id": "db03b6be-47c5-4f4f-bddf-412f7030d606",
+      "name": "Get MP3 Duration2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// get the full lists from the other nodes (not only first)\nconst ffmpegList = $('Get MP3 Duration2').all();   // array of items\nconst fileInfoList = $('Save Surah MP3 to Input Folder').all();             // array of items\n\nconst results = [];\n\n// iterate over incoming items (n8n gives you `items` array inside Code nodes)\nfor (let i = 0; i < items.length; i++) {\n  // pick the item at the same index, or fallback to the first element if absent\n  const ffmpegOutput = (ffmpegList[i] && ffmpegList[i].json) ? ffmpegList[i].json : (ffmpegList[0] ? ffmpegList[0].json : {});\n  const fileInfo = (fileInfoList[i] && fileInfoList[i].json) ? fileInfoList[i].json : (fileInfoList[0] ? fileInfoList[0].json : {});\n\n  // Extract the stdout string\n  const stdout = ffmpegOutput.stdout || '';\n\n  // Regex to capture hours, minutes, seconds\n  const match = stdout.match(/Duration: (\\d+):(\\d+):([\\d.]+)/);\n\n  let durationSeconds = null;\n\n  if (match) {\n    const hours = parseInt(match[1], 10);\n    const minutes = parseInt(match[2], 10);\n    const seconds = parseFloat(match[3]);\n\n    durationSeconds = hours * 3600 + minutes * 60 + seconds;\n    durationSeconds = Number(durationSeconds.toFixed(2));\n  }\n\n  // Build the JSON for this index\n  results.push({\n    json: {\n      fileName: fileInfo.fileName || \"unknown.mp3\",\n      fileSize: fileInfo.fileSize || null,\n      mimeType: fileInfo.mimeType || \"audio/mpeg\",\n      durationSeconds: durationSeconds\n    }\n  });\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2272,
+        48
+      ],
+      "id": "057a9f0b-9041-4120-b9dc-f33e28962362",
+      "name": "Compute File Metadata2"
+    },
+    {
+      "parameters": {
+        "url": "=https://cdn.islamic.network/quran/audio/{{$('Prepare Surah Metadata').item.json.bitrate}}/{{ $('Prepare Surah Metadata').item.json.reciterID }}/1.mp3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "72b951a2-146a-4ca2-afa9-e399dab25b30",
+      "name": "Download Ayah 1 MP3"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/input/{{ $('Sura data').item.json.reciterID }}/1.mp3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        48
+      ],
+      "id": "20cbf900-8150-4acd-91d1-f8e1bc8e543d",
+      "name": "Save Surah MP3 to Input Folder"
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -y -loop 1 -t {{ $('Global params').first().json.durationNoBasmalah }} -s 1920x1080 \\\n-i /home/node/input/backgroundClean.png \\\n-i /home/node/input/{{ $('Sura data').item.json.reciterID }}/{{ $('Sura data').item.json.reciterID }}_rounded.png \\\n-f lavfi -t {{ $('Global params').first().json.durationNoBasmalah }} \\\n-i anullsrc=channel_layout=stereo:sample_rate=44100 \\\n-filter_complex \"\n[0:v][1:v] overlay=x=50:y=H*2/4-h/2 [tmp];\n[tmp]ass=/home/node/input/{{ $('Sura data').item.json.reciterID }}/subtitles.ass [vout]\n\" \\\n-map \"[vout]\" -map 2:a -c:v libx264 -c:a aac -pix_fmt yuv420p -shortest \\\n/home/node/input/{{ $('Sura data').item.json.reciterID }}/intro.mp4\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2720,
+        368
+      ],
+      "id": "677280f7-6d5d-4dc5-81ea-e64b3bbb76b5",
+      "name": "Generate MP4 Clip4"
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=cat > /home/node/input/{{ $('Sura data').item.json.reciterID }}/subtitles.ass << 'EOF'\n[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: ArabicTitle,Noto Naskh Arabic,300,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,0,0,1\nStyle: Basmalah,Noto Naskh Arabic,250,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,0,0,1\nStyle: EnglishTitle,Arial,100,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,3,0,0,0,1\nStyle: Reciter,Arial,50,&H00CCCCCC,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,3,0,0,0,1\nStyle: MetaInfo,Arial,50,&H00CCCCCC,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,0,0,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n\n; === Placeholder para reciter image ===\n; Dialogue: 0,0:00:00.00,0:00:{{ $('Global params').first().json.durationNoBasmalah}},Reciter,,0,0,0,,{\\an8}  \\N\n\n; === Surah Intro Clip (alineación an8, sin pos) ===\nDialogue: 0,0:00:00.00,0:00:{{ $('Global params').first().json.durationNoBasmalah}},Basmalah,,0,0,0,,{\\an8}بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\nDialogue: 0,0:00:00.00,0:00:{{ $('Global params').first().json.durationNoBasmalah}},EnglishTitle,,0,0,0,,{\\an8}{{$('Prepare Surah Metadata').item.json.nameEnglish}}\nDialogue: 0,0:00:00.00,0:00:{{ $('Global params').first().json.durationNoBasmalah}},EnglishTitle,,0,0,0,,{\\an8}({{$('Prepare Surah Metadata').item.json.nameSpanish}})\nDialogue: 0,0:00:00.00,0:00:{{ $('Global params').first().json.durationNoBasmalah}},ArabicTitle,,0,0,0,,{\\an8}{{$('Prepare Surah Metadata').item.json.nameArabic}}\nDialogue: 0,0:00:00.00,0:00:{{ $('Global params').first().json.durationNoBasmalah}},Reciter,,0,0,0,,{\\an8}Recitador: {{$('Prepare Surah Metadata').item.json.reciterName}}\nDialogue: 0,0:00:00.00,0:00:{{ $('Global params').first().json.durationNoBasmalah}},Reciter,,0,0,0,,{\\an8}Traducción: Sheikh Isa García\n\n; === Meta info (Surah #, Juz, Type) ===\nDialogue: 0,0:00:00.00,0:00:{{ $('Global params').first().json.durationNoBasmalah}},MetaInfo,,0,0,0,,{\\an8}Surah: {{$('Prepare Surah Metadata').item.json.number}} | Juz: {{$('Prepare Surah Metadata').item.json.juz}} | Type: {{$('Prepare Surah Metadata').item.json.revelationType}}\n\n\n\nEOF\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2272,
+        368
+      ],
+      "id": "76396cfe-2ea7-4965-b5b2-6e61b7792357",
+      "name": "Generate ass file4"
+    },
+    {
+      "parameters": {
+        "command": "=[ -f \"/home/node/input/{{ $('Sura data').item.json.reciterID }}/1.mp3\" ] && echo true || echo false\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        48
+      ],
+      "id": "7b87e8e9-448c-4376-bc7b-c18dffbec4f1",
+      "name": "check if basmala exists"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bc027499-be81-4614-afc3-d6ad2779c9e6",
+              "leftValue": "={{ $json.stdout }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1376,
+        48
+      ],
+      "id": "c633e884-f551-4af5-b05b-6af1546795d8",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/home/node/input/{{ $('Sura data').item.json.reciterID }}/1.mp3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        192
+      ],
+      "id": "fb128dd4-6d16-4552-9bc9-be4d578986c9",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "resource": "playlist",
+        "operation": "get",
+        "playlistId": "={{$('Global params').first().json.playlistID}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        3840,
+        96
+      ],
+      "id": "5314db79-e509-40d0-ad03-fbacf8f0071d",
+      "name": "Get a playlist",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "UgAeFi5c6FBcDLl7",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -y -i /home/node/input/{{ $('Sura data').item.json.reciterID }}.png \\\n-vf \"\n  scale='if(gt(iw,ih),400,-2)':'if(gt(iw,ih),-2,400)',\n  pad=400:400:(ow-iw)/2:(oh-ih)/2:color=0x00000000,\n  format=rgba,\n  geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='255*lte(pow(X-200,2)+pow(Y-200,2),pow(200,2))'\n\" \\\n/home/node/input/{{ $('Sura data').item.json.reciterID }}/{{ $('Sura data').item.json.reciterID }}_rounded.png\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        32,
+        464
+      ],
+      "id": "d9c0142d-47a7-4f92-bd91-84737ab52b37",
+      "name": "Round Reciter Image2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Access the global static data\nconst data = $getWorkflowStaticData('global');\n\n// Get the global results array (durations, etc.)\nconst results = data.results || [];\n\n// Get ayahs (pure JSON array)\nconst ayahs = $(\"Prepare Surah Metadata\").first().json.ayahs;\n\nlet srt = \"\";\nlet currentTime = 0;\n\nfunction toSrtTime(seconds) {\n  const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');\n  const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');\n  const secs = String(Math.floor(seconds % 60)).padStart(2, '0');\n  const ms   = String(Math.floor((seconds % 1) * 1000)).padStart(3, '0');\n  return `${hrs}:${mins}:${secs},${ms}`;\n}\n\nresults.forEach((m, i) => {\n  const start = currentTime;\n  const end = start + (m.durationSeconds || 0);\n  currentTime = end;\n\n  const ayah = ayahs[i];\n\n  srt += `${i + 1}\\n`;\n  srt += `${toSrtTime(start)} --> ${toSrtTime(end)}\\n`;\n  srt += `${ayah.arabicText}\\n${ayah.spanishText}\\n${ayah.transliterationText}\\n\\n`;\n});\n\nconst buffer = Buffer.from(srt, 'utf-8');\n\nreturn [\n  {\n    json: {\n      message: 'SRT generated',\n    },\n    binary: {\n      data: {\n        data: buffer.toString('base64'),\n        mimeType: 'text/plain',\n        fileName: 'subtitles.srt',\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5200,
+        480
+      ],
+      "id": "31735747-d984-4938-b609-cc09d4e7e7a0",
+      "name": "generate srt data",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/output/{{ $('Sura data').first().json.reciterID }}/{{ $('Sura data').first().json.number}}.srt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        5424,
+        480
+      ],
+      "id": "61062aec-8b95-43e3-a60a-14faa6ecee64",
+      "name": "Save srt"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Video metadata').item.json.title }}",
+        "regionCode": "ES",
+        "categoryId": "10",
+        "options": {
+          "defaultLanguage": "es",
+          "description": "={{ $('Video metadata').item.json.description }}",
+          "embeddable": true,
+          "notifySubscribers": true,
+          "privacyStatus": "public",
+          "selfDeclaredMadeForKids": false,
+          "tags": "={{ $('Video metadata').item.json.tags }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        4512,
+        96
+      ],
+      "id": "d524b0f3-ff3b-4190-afb5-3b4cada08045",
+      "name": "Upload a video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "UgAeFi5c6FBcDLl7",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "14f0d5b4-673a-4381-9431-d69de2586cbd",
+              "name": "title",
+              "value": "=Surah {{$('Prepare Surah Metadata').item.json.nameEnglish}} [{{$('Prepare Surah Metadata').item.json.number}}] | Sagrado Corán | {{$('Global params').first().json.reciterFullName}}",
+              "type": "string"
+            },
+            {
+              "id": "93139262-79b3-4230-b6d4-b214c9552dd1",
+              "name": "description",
+              "value": "=Surah {{$('Prepare Surah Metadata').item.json.nameEnglish}} [{{$('Prepare Surah Metadata').item.json.number}}] | Sagrado Corán | {{$('Global params').first().json.reciterFullName}} | Español\n\nEscucha y memoriza la recitación completa de la Surah {{$('Prepare Surah Metadata').item.json.nameEnglish}} con {{$('Global params').first().json.reciterFullName}}, incluyendo texto en árabe, transliteración y traducción al español por Sheikh Isa Garcia.\n\nDonaciones:\nPayPal: https://www.paypal.com/donate/?hosted_button_id=P49L3AK8RDVMN\nBuyMeACoffee: https://buymeacoffee.com/shoky\n\nNotas del video:\nRecitación de la Surah {{$('Prepare Surah Metadata').item.json.nameEnglish}} - {{$('Prepare Surah Metadata').first().json.nameSpanish}} [{{$('Prepare Surah Metadata').item.json.number}}]\n- Árabe: {{$('Prepare Surah Metadata').first().json.nameArabic}}\n- Transliteración: {{$('Prepare Surah Metadata').first().json.nameEnglish}}\n- Traducción al español por Sheikh Isa Garcia. \n\n⚠️ Aviso / Disclaimer: Este video ha sido generado usando un algoritmo y puede contener errores o inconsistencias en la transliteración o traducción. Por favor, verifica con fuentes confiables si deseas estudiar el Corán con exactitud.\n\nEnlaces:\nPlaylist de recitación completa: https://www.youtube.com/playlist?list={{$('Global params').first().json.playlistID}}\nRecursos del Corán:\n- https://alquran.cloud/api\n- https://alquran.cloud/cdn\n\nAgradecimientos especiales:\nA todos los patrocinadores y colaboradores.\n\nRedes sociales:\nFacebook: https://www.facebook.com/glocky.verse/\nInstagram: https://www.instagram.com/glocky_verse/\nTikTok: https://www.tiktok.com/@Glocky_7\nCanal de YouTube: https://www.youtube.com/@Glocky_7\n\nContacto:\nEmail de negocios: yatashyr@gmail.com\n\nHashtags / SEO:\n#SagradoCoran #RecitacionCoran #Hussary #{{$('Global params').first().json.reciterFullName}} #CoranCompleto #PlaylistCoran #HolyQuran #QuranRecitation #ArabicQuran #QuranWithTranslation #IsaGarcia #SheikhIsaGarcia #CoranEnArabe #QuranEnEspanol #Coran #Quran #Español #España #Castellano #CoranEnEspañol\n",
+              "type": "string"
+            },
+            {
+              "id": "6ca41d75-ad0e-408a-bc49-b60f6c13faaa",
+              "name": "tags",
+              "value": "=Sagrado Coran, Recitacion Coran, Hussary, {{$('Global params').first().json.reciterFullName}}, Coran Completo, Playlist Coran, Holy Quran, Quran Recitation, Arabic Quran, Quran With Translation, Isa Garcia, Sheikh Isa Garcia, Coran En Arabe, Quran En Espanol, Coran, Quran",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4064,
+        96
+      ],
+      "id": "3cce5bfd-3e7a-4cfb-be07-9bdee1784b26",
+      "name": "Video metadata"
+    },
+    {
+      "parameters": {
+        "resource": "playlistItem",
+        "playlistId": "PLR1ei1r7x7pHCYo6adcYAxcLvopLKEqhm",
+        "videoId": "={{ $('Upload a video').item.json.uploadId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        5408,
+        96
+      ],
+      "id": "998d0ea1-8fc4-4926-aca8-40a436a97370",
+      "name": "Add a playlist item",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "UgAeFi5c6FBcDLl7",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=find /home/node/input/{{ $('Sura data').item.json.reciterID }} \\\n-type f \\( -name \"*.mp4\" -o -name \"*.mp3\" -o -name \"*.ass\" -o -name \"*.txt\" \\) \\\n! -name \"1.mp3\" -exec rm -vf {} \\;\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3648,
+        96
+      ],
+      "id": "2085b418-bf50-49fd-958a-d65865db0788",
+      "name": "Delete Temporary MP4 Files3"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/home/node/output/{{ $('Sura data').item.json.reciterID }}/{{ $('Sura data').item.json.number }}.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        4288,
+        96
+      ],
+      "id": "2e2a9b1c-5d37-49c9-946a-3cd6d6579cd2",
+      "name": "Load Final Video"
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -ss 00:00:01 -i /home/node/output/{{ $('Sura data').item.json.reciterID }}/{{ $('Sura data').item.json.number }}.mp4 -frames:v 1 -q:v 2 /home/node/output/{{ $('Sura data').item.json.reciterID }}/{{ $('Sura data').item.json.number }}.png\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        4736,
+        96
+      ],
+      "id": "0a5d10fb-e32d-4056-8dd7-666661c7eeb8",
+      "name": "Create thumbnail"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/home/node/output/{{ $('Sura data').item.json.reciterID }}/{{ $('Sura data').item.json.number }}.png",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        4960,
+        96
+      ],
+      "id": "6b3e55b2-961a-46af-8e35-70fb59c5bdd6",
+      "name": "Load thumbnail"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "videoId",
+              "value": "={{$('Upload a video').item.json.uploadId}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5184,
+        96
+      ],
+      "id": "8505a57a-a6f3-47b4-8786-8b73e1c600b0",
+      "name": "Set thumnbail on video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "UgAeFi5c6FBcDLl7",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        5632,
+        288
+      ],
+      "id": "181e2a2a-00a2-4702-ad48-e1d1aba5cef3",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=find /home/node/output/{{ $('Sura data').item.json.reciterID }} -type f \\( -name \"*.mp4\" -o -name \"*.png\" \\) -delete\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        5584,
+        96
+      ],
+      "id": "07bebb02-767f-4059-a775-225eaeed7dae",
+      "name": "Delete Temporary MP4 Files"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all clips from the previous node\nconst clips = $('Ayahs Split Out').all(); // full list of items\nconst reciterID = $('Sura data').first().json.reciterID;\n\n\n// Start with intro.mp4\nconst lines = [\n  `file '/home/node/input/${reciterID}/intro.mp4'`,\n  ...clips.map(item => `file '/home/node/input/${reciterID}/${item.json.absoluteNumber}.mp4'`)\n];\nconst content = lines.join('\\n');\n\n// Convert string to binary\nconst buffer = Buffer.from(content, 'utf-8');\n\nreturn [\n  {\n    json: {},\n    binary: {\n      data: {\n        data: buffer,\n        mimeType: 'text/plain',\n        fileName: 'list.txt'\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2944,
+        96
+      ],
+      "id": "7d89378c-b34b-4176-9625-66e447fd40c0",
+      "name": "Generate FFmpeg from Ayahs split out",
+      "executeOnce": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Fetch Reciters JSON": {
+      "main": [
+        [
+          {
+            "node": "Parsing Reciters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Global params": {
+      "main": [
+        [
+          {
+            "node": "Fetch Reciters JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Reciters": {
+      "main": [
+        [
+          {
+            "node": "Validation of params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsing Reciters": {
+      "main": [
+        [
+          {
+            "node": "Fetch Reciters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation of params": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Fetch Arabic Surah",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Arabic Surah": {
+      "main": [
+        [
+          {
+            "node": "Fetch Spanish Surah",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Spanish Surah": {
+      "main": [
+        [
+          {
+            "node": "Fetch transliteration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ayahs Split Out": {
+      "main": [
+        [
+          {
+            "node": "Batch Loop Over Ayahs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Save MP3 to Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Input & Output Folders": {
+      "main": [
+        [
+          {
+            "node": "Round Reciter Image2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Loop Over Ayahs": {
+      "main": [
+        [
+          {
+            "node": "generate srt data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save MP3 to Input": {
+      "main": [
+        [
+          {
+            "node": "Get MP3 Duration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get MP3 Duration": {
+      "main": [
+        [
+          {
+            "node": "Compute File Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute File Metadata": {
+      "main": [
+        [
+          {
+            "node": "Generate ass file2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate MP4 Clip": {
+      "main": [
+        [
+          {
+            "node": "Load Generated MP4 Clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Generated MP4 Clips": {
+      "main": [
+        [
+          {
+            "node": "Batch Loop Over Ayahs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Concatenate MP4 Clips": {
+      "main": [
+        [
+          {
+            "node": "Delete Temporary MP4 Files3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Concatenation List": {
+      "main": [
+        [
+          {
+            "node": "Concatenate MP4 Clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch transliteration": {
+      "main": [
+        [
+          {
+            "node": "Sura data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Surah Metadata": {
+      "main": [
+        [
+          {
+            "node": "Ayahs Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate ass file2": {
+      "main": [
+        [
+          {
+            "node": "Generate MP4 Clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sura data": {
+      "main": [
+        [
+          {
+            "node": "Create Input & Output Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Global params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate MP4 Clip3": {
+      "main": [
+        [
+          {
+            "node": "Generate FFmpeg from Ayahs split out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate ass file3": {
+      "main": [
+        [
+          {
+            "node": "Generate MP4 Clip3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get MP3 Duration2": {
+      "main": [
+        [
+          {
+            "node": "Compute File Metadata2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute File Metadata2": {
+      "main": [
+        [
+          {
+            "node": "Generate ass file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "check if basmala exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate ass file4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Ayah 1 MP3": {
+      "main": [
+        [
+          {
+            "node": "Save Surah MP3 to Input Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Surah MP3 to Input Folder": {
+      "main": [
+        [
+          {
+            "node": "Get MP3 Duration2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate MP4 Clip4": {
+      "main": [
+        [
+          {
+            "node": "Generate FFmpeg from Ayahs split out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate ass file4": {
+      "main": [
+        [
+          {
+            "node": "Generate MP4 Clip4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check if basmala exists": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Download Ayah 1 MP3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Save Surah MP3 to Input Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Round Reciter Image2": {
+      "main": [
+        [
+          {
+            "node": "Prepare Surah Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generate srt data": {
+      "main": [
+        [
+          {
+            "node": "Save srt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save srt": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get a playlist": {
+      "main": [
+        [
+          {
+            "node": "Video metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video metadata": {
+      "main": [
+        [
+          {
+            "node": "Load Final Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a video": {
+      "main": [
+        [
+          {
+            "node": "Create thumbnail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Temporary MP4 Files3": {
+      "main": [
+        [
+          {
+            "node": "Get a playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Final Video": {
+      "main": [
+        []
+      ]
+    },
+    "Create thumbnail": {
+      "main": [
+        [
+          {
+            "node": "Load thumbnail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load thumbnail": {
+      "main": [
+        [
+          {
+            "node": "Set thumnbail on video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add a playlist item": {
+      "main": [
+        [
+          {
+            "node": "Delete Temporary MP4 Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set thumnbail on video": {
+      "main": [
+        [
+          {
+            "node": "Add a playlist item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        []
+      ]
+    },
+    "Delete Temporary MP4 Files": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate FFmpeg from Ayahs split out": {
+      "main": [
+        [
+          {
+            "node": "Save Concatenation List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0a037541-1fe5-4810-813a-264916860528",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3b8c6c309e86d5971ef15f47ea415fe6f42aa4a7ebe4388da5b8478215994b4f"
+  },
+  "id": "heeOIk7RGCqpTvLM",
+  "tags": []
+}

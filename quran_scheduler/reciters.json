@@ -1,0 +1,162 @@
+{
+  "reciters": [
+    {
+      "id": "ar.alafasy",
+      "name": "Mishary Rashid Alafasy",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.alafasy.png",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.husary",
+      "name": "Mahmoud Khalil Al-Husary",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.husary.png",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.minshawi",
+      "name": "Mohamed Siddiq El-Minshawi",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.minshawi.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.minshawimujawwad",
+      "name": "Mohamed Siddiq El-Minshawi (Mujawwad)",
+      "bitrate": "64",
+      "has_profile_image": true,
+      "profile_image": "ar.minshawimujawwad.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.husarymujawwad",
+      "name": "Mahmoud Khalil Al-Husary (Mujawwad)",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.husarymujawwad.png",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.mahermuaiqly",
+      "name": "Maher Al Muaiqly",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.mahermuaiqly.png",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.abdurrahmaansudais",
+      "name": "Abdurrahmaan As-Sudais",
+      "bitrate": "64",
+      "has_profile_image": true,
+      "profile_image": "ar.abdurrahmaansudais.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.saoodshuraym",
+      "name": "Saood bin Ibraaheem Ash-Shuraym",
+      "bitrate": "64",
+      "has_profile_image": true,
+      "profile_image": "ar.saoodshuraym.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.shaatree",
+      "name": "Abu Bakr Ash-Shaatree",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.shaatree.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.ahmedajamy",
+      "name": "Ahmed ibn Ali al-Ajamy",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.ahmedajamy.png",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.abdulsamad",
+      "name": "Abdul Basit Abdul Samad",
+      "bitrate": "64",
+      "has_profile_image": true,
+      "profile_image": "ar.abdulsamad.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.abdullahbasfar",
+      "name": "Abdullah Basfar",
+      "bitrate": "64",
+      "has_profile_image": true,
+      "profile_image": "ar.abdullahbasfar.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.hudhaify",
+      "name": "Ali Al-Hudhaify",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.hudhaify.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.hanirifai",
+      "name": "Hani Rifai",
+      "bitrate": "64",
+      "has_profile_image": true,
+      "profile_image": "ar.hanirifai.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.muhammadayyoub",
+      "name": "Muhammad Ayyoub",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.muhammadayyoub.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.muhammadjibreel",
+      "name": "Muhammad Jibreel",
+      "bitrate": "128",
+      "has_profile_image": true,
+      "profile_image": "ar.muhammadjibreel.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.aymanswoaid",
+      "name": "Ayman Sowaid",
+      "bitrate": "64",
+      "has_profile_image": true,
+      "profile_image": "ar.aymanswoaid.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.ibrahimakhbar",
+      "name": "Ibrahim Akhdar",
+      "bitrate": "32",
+      "has_profile_image": true,
+      "profile_image": "ar.ibrahimakhbar.jpg",
+      "languages": ["es", "fr", "en"]
+    },
+    {
+      "id": "ar.parhizgar",
+      "name": "Shahriar Parhizgar",
+      "bitrate": "48",
+      "has_profile_image": true,
+      "profile_image": "ar.parhizgar.jpg",
+      "languages": ["es", "fr", "en"]
+    }
+  ],
+  "languages": {
+    "es": "Español",
+    "fr": "Français",
+    "en": "English"
+  },
+  "notes": "All 19 Arabic verse-by-verse reciters with verified CDN audio bitrates and profile photos in inputs/profile/"
+}

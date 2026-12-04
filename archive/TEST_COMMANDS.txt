@@ -1,0 +1,7 @@
+# Prueba real: consulta API, descarga audio, renderiza y valida el MP4.
+cd /ruta/a/QuranVideoGenerator_RaspberryPi
+bash test.sh
+
+# Equivalente manual
+./run.sh generate-video --surah 114 --reciter ar.alafasy --reciter-name "Mishary Rashid Alafasy" --language es --orientation vertical --background-type image
+ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 outputs/ar.alafasy/114_es_vertical.mp4

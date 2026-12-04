@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Quran Scheduler & Studio
+Comment=Launch Quran Video Scheduler Web UI
+Exec=/home/shoky/dev/projects/QuranVideoGenerator_RaspberryPi/app.py
+Path=/home/shoky/dev/projects/QuranVideoGenerator_RaspberryPi
+Terminal=true
+Categories=Utility;AudioVideo;

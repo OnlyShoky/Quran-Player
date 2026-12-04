@@ -1,0 +1,17 @@
+# Raspberry Pi OS 64-bit: comandos listos para copiar y pegar
+uname -m
+getconf LONG_BIT
+python3 --version
+ffmpeg -version
+
+cd /ruta/a/QuranVideoGenerator_RaspberryPi
+bash install.sh
+
+ffmpeg -hide_banner -filters | grep ass
+fc-match "Noto Naskh Arabic"
+./run.sh validate-config
+
+./run.sh generate-video --surah 114 --reciter ar.alafasy --reciter-name "Mishary Rashid Alafasy" --language es --orientation vertical --background-type image
+
+ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 outputs/ar.alafasy/114_es_vertical.mp4
+ls -lh outputs/ar.alafasy/114_es_vertical.mp4

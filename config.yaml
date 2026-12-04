@@ -1,0 +1,65 @@
+quran_api:
+  base_url: "https://api.alquran.cloud/v1"
+  audio_cdn: "https://cdn.islamic.network/quran/audio"
+  timeout: 30
+
+video:
+  # Background type: 'image' or 'video'
+  # Image is the default because it is much lighter on a Raspberry Pi.
+  # The included video backgrounds remain available through the CLI/config.
+  background_type: "image"
+  readability_overlay: true
+  
+  horizontal:
+    width: 1920
+    height: 1080
+    background_image: "inputs/backgrounds/background.png"
+    background_video: "inputs/resources/videoHorizontalDark.mp4"
+    background_clean: "inputs/backgrounds/backgroundClean.png"
+  vertical:
+    width: 1080
+    height: 1920
+    background_image: "inputs/backgrounds/backgroundVertical.jpg"
+    background_video: "inputs/backgrounds/videoVertical.mp4"
+    chroma_color: "0x00FFFF"
+    chroma_similarity: 0.10
+    chroma_blend: 0.20
+
+fonts:
+  # Main Arabic text font - Scheherazade has full Quranic Unicode coverage (no "soles")
+  arabic: "Scheherazade"
+  # Font used ONLY for the Ayah number circle (KFGQPC has the OpenType liga for the circle)
+  arabic_number: "KFGQPC Uthmanic Script HAFS"
+  # Arial is not shipped by Raspberry Pi OS; DejaVu Sans is installed by install.sh.
+  latin: "DejaVu Sans"
+  sizes:
+    min: 24
+    max: 60
+    arabic_boost: 2.25
+    transliteration_nerf: 0.8
+
+ffmpeg:
+  video_codec: "libx264"
+  audio_codec: "aac"
+  video_bitrate: "192k"
+  audio_bitrate: "192k"
+  crf: 23
+  preset: "veryfast"
+  pixel_format: "yuv420p"
+
+youtube:
+  credentials_path: "./credentials/youtube_credentials.json"
+  category_id: "10"
+  privacy_status: "public"
+  region_code: "ES"
+  default_language: "es"
+
+paths:
+  input_dir: "./inputs"
+  output_dir: "./outputs"
+  temp_dir: "./temp"
+
+translators:
+  es: "es.garcia"
+  fr: "fr.hamidullah"
+  en: "en.sahih"
