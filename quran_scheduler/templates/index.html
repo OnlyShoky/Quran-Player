@@ -233,6 +233,7 @@
         <span>🎯 <b id="cur-mode">—</b></span>
         <span>⏱️ Started <b id="cur-started">—</b></span>
       </div>
+      <div id="last-pub-banner" style="display:none;margin-top:10px;padding:8px 12px;background:rgba(126,200,160,.08);border:1px solid rgba(126,200,160,.25);border-radius:6px;font-size:12px;"></div>
       <div id="error-box" style="display:none"></div>
     </div>
   </div>
@@ -485,7 +486,7 @@
       <div class="tab-panel" id="tab-published">
         <div id="pub-empty" style="display:none;color:var(--muted);padding:8px 0;">Nothing published yet.</div>
         <table class="tbl" id="pub-table">
-          <thead><tr><th>Surah</th><th>Reciter</th><th>Lang</th><th>Published</th></tr></thead>
+          <thead><tr><th>Surah</th><th>Reciter</th><th>Lang</th><th>Video Link</th><th>Published</th></tr></thead>
           <tbody id="pub-body"></tbody>
         </table>
       </div>
@@ -794,9 +795,21 @@ async function refreshState() {
       else moreEl.style.display = 'none';
     }
 
-    // Published table
+    // Published table + Last Published summary banner
     const pub = s.published_recent || [];
     document.getElementById('tab-pub-count').textContent = s.published_count ? `(${s.published_count})` : '';
+    const lastBanner = document.getElementById('last-pub-banner');
+    if (pub.length) {
+      const lp = pub[0];
+      const lpLink = lp.url
+        ? `<a class="file-link" href="${lp.url}" target="_blank" style="margin-left:8px;">🔗 ${lp.url}</a>`
+        : '';
+      lastBanner.style.display = 'block';
+      lastBanner.innerHTML = `✅ <b>Last Published:</b> Surah ${lp.surah} (${lp.surah_name || ''}) · ${lp.reciter_name || lp.reciter_id} · ${(lp.language || '').toUpperCase()} · ${relTime(lp.published_at)} ${lpLink}`;
+    } else {
+      lastBanner.style.display = 'none';
+    }
+
     const pBody = document.getElementById('pub-body');
     if (!pub.length) {
       document.getElementById('pub-empty').style.display = 'block';
@@ -804,13 +817,19 @@ async function refreshState() {
     } else {
       document.getElementById('pub-empty').style.display = 'none';
       document.getElementById('pub-table').style.display = '';
-      pBody.innerHTML = pub.map(item => `
+      pBody.innerHTML = pub.map(item => {
+        const linkHtml = item.url
+          ? `<a class="file-link" href="${item.url}" target="_blank">🔗 Watch</a>`
+          : `<span style="color:var(--muted);font-size:12px">—</span>`;
+        return `
         <tr>
           <td><b>${item.surah}</b> <span style="color:var(--muted)">${item.surah_name}</span></td>
           <td style="color:var(--muted);font-size:12px">${item.reciter_name || item.reciter_id}</td>
           <td>${langPill(item.language)}</td>
+          <td>${linkHtml}</td>
           <td style="color:var(--muted);font-size:12px">${relTime(item.published_at)}</td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
     }
 
     document.getElementById('last-updated').textContent = new Date().toLocaleTimeString();

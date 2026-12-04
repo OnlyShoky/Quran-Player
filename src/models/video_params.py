@@ -222,15 +222,33 @@ class VideoMetadata:
             "Instagram: https://www.instagram.com/glocky_verse/",
             "TikTok: https://www.tiktok.com/@Glocky_7",
             "Canal de YouTube: https://www.youtube.com/@Glocky_7\n",
+        ])
+
+        import re
+        raw_tags_str = t("tags", reciter_name=reciter_full_name)
+        tag_items = [item.strip() for item in raw_tags_str.split(",") if item.strip()]
+        if reciter_full_name and reciter_full_name.lower() not in {x.lower() for x in tag_items}:
+            tag_items.append(reciter_full_name)
+
+        def _to_hashtag(label: str) -> str:
+            cleaned = re.sub(r"[^\w\s]", "", label, flags=re.UNICODE)
+            parts = cleaned.split()
+            if len(parts) > 1:
+                return "#" + "".join(p[:1].upper() + p[1:] for p in parts)
+            return "#" + cleaned
+
+        hashtags_line = " ".join(_to_hashtag(item) for item in tag_items if item)
+
+        description_parts.extend([
             "\n" + t("contact_header"),
             t("business_email") + "\n",
             "\nHashtags / SEO:",
-            f"#{t('tags', reciter_name=reciter_full_name.replace(' ', '')).replace(', ', ' #')}",
+            hashtags_line,
         ])
-        
+
         description = "\n".join(description_parts)
-        
-        tags = t("tags", reciter_name=reciter_full_name)
+
+        tags = ",".join(tag_items)
         
         return cls(
             title=title,

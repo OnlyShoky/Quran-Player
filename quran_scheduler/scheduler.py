@@ -157,6 +157,7 @@ class SchedulerController:
         self._active_proc: Optional[subprocess.Popen] = None
         self._scheduler_running = False
         self._task_running = False
+        self._last_output_lines: List[str] = []
 
     @property
     def is_scheduler_running(self) -> bool:
@@ -181,12 +182,14 @@ class SchedulerController:
         with self._lock:
             self._active_proc = proc
 
+        self._last_output_lines = []
         try:
             assert proc.stdout is not None
             for line in proc.stdout:
                 line = line.rstrip()
                 if line:
                     logger.info(f"  | {line}")
+                    self._last_output_lines.append(line)
                 if self._cancel_task_event.is_set() or self._stop_event.is_set():
                     proc.terminate()
                     break
@@ -343,6 +346,9 @@ class SchedulerController:
 
             # 2. Upload (only if publish=True)
             if publish:
+                import re
+                uploaded_url = ""
+                uploaded_urls = {}
                 st.set_status(st.STATUS_UPLOADING, f"Uploading Surah {surah} ({language}) to {', '.join(platforms)}")
                 if dry_run:
                     logger.info("  [DRY RUN] Skipping actual upload")
@@ -391,6 +397,17 @@ class SchedulerController:
                         st.clear_current()
                         return False
 
+                    for out_line in self._last_output_lines:
+                        m_plat = re.search(r"•\s*(\w+):\s*Success\s*-\s*(https?://\S+)", out_line)
+                        if m_plat:
+                            uploaded_urls[m_plat.group(1).lower()] = m_plat.group(2)
+                            if not uploaded_url:
+                                uploaded_url = m_plat.group(2)
+                        elif "URL:" in out_line:
+                            m_url = re.search(r"(https?://\S+)", out_line)
+                            if m_url and not uploaded_url:
+                                uploaded_url = m_url.group(1)
+
                 logger.info("  ✓ Upload complete")
 
                 # 3. Cleanup
@@ -406,8 +423,14 @@ class SchedulerController:
                     "surah": surah,
                     "orientation": orientation,
                     "platforms": platforms,
+                    "playlist_id": resolved_playlist_id,
+                    "url": uploaded_url,
+                    "urls": uploaded_urls,
                 })
-                st.set_status(st.STATUS_DONE, f"Published Surah {surah} ({language}) — {reciter_name}")
+                done_msg = f"Published Surah {surah} ({language}) — {reciter_name}"
+                if uploaded_url:
+                    done_msg += f" | {uploaded_url}"
+                st.set_status(st.STATUS_DONE, done_msg)
             else:
                 st.set_status(st.STATUS_DONE, f"Test Run complete: Surah {surah} ({language}) saved in outputs/{reciter_id}/")
 
@@ -455,6 +478,7 @@ class SchedulerController:
                     pass
         self._scheduler_running = False
         self._task_running = False
+        self._last_output_lines: List[str] = []
         st.set_status(st.STATUS_IDLE, "Stopped by user")
         st.set_next_run(None)
         st.clear_current()
